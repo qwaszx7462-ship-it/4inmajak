@@ -15,6 +15,11 @@ jobs:
       - name: Extract source
         run: unzip -o DalbitRiichi-source.zip -d dalbit
 
+      - name: Fix version configuration
+        run: |
+          sed -i "s/^[[:space:]]*versionCode .*/        versionCode = $GITHUB_RUN_NUMBER/" dalbit/app/build.gradle
+          sed -i "s/^[[:space:]]*versionName .*/        versionName = '0.1.$GITHUB_RUN_NUMBER'/" dalbit/app/build.gradle
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,7 +31,7 @@ jobs:
 
       - name: Build APK
         working-directory: dalbit
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
